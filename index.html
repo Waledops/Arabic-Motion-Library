@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>70-Template Short-Form Arabic Motion Graphics Library</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .phone-frame {
+      width: min(100%, 370px);
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      position: relative;
+      flex-shrink: 0;
+      background: #14213D;
+    }
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">
+            Arabic Short-Form Motion Graphics Library (70 Templates)
+          </h1>
+          <span class="text-[11px] px-2 py-0.5 rounded-full font-medium" style="background:#14213D; color:#F4EDE0; border:1px solid #3A506B;">
+            Brand Dark &middot; Soft Glass &middot; Paper Grain
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          57 2D Editorial + 13 3D &amp; Physics templates &middot; Tajawal ExtraBold &times; Segoe UI &middot; Native 9:16 RTL &middot; Use &larr; / &rarr; keys to browse
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-margins" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+          Margin Grid: Off
+        </button>
+        <button id="btn-safezone" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+          Shorts Safe Zone: Off
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Studio Layout -->
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+      <!-- LEFT: Live 9:16 Stage + Transport + Editing Guide -->
+      <div class="w-full lg:w-[390px] shrink-0 flex flex-col items-center gap-3 lg:sticky lg:top-4">
+        <div class="phone-frame">
+          <canvas id="stage"></canvas>
+        </div>
+
+        <!-- Playback & Navigation -->
+        <div class="w-full max-w-[370px] space-y-2">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-prev" title="Previous template (Left Arrow)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 transition">
+              &larr; Prev
+            </button>
+            <button id="btn-play" class="flex-1 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition">
+              Pause
+            </button>
+            <button id="btn-replay" title="Replay (R)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 transition">
+              Replay
+            </button>
+            <button id="btn-next" title="Next template (Right Arrow)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 transition">
+              Next &rarr;
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="scrubber" type="range" min="0" max="1000" value="0" class="flex-1 cursor-pointer" />
+            <span id="time-readout" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] w-12 text-right">0.0s</span>
+            <div class="inline-flex rounded border border-[var(--border)] bg-[var(--card)] p-0.5 text-[11px]">
+              <button data-speed="0.5" class="speed-btn px-1.5 py-0.5 rounded">0.5&times;</button>
+              <button data-speed="1" class="speed-btn px-1.5 py-0.5 rounded font-medium">1&times;</button>
+              <button data-speed="1.5" class="speed-btn px-1.5 py-0.5 rounded">1.5&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Template Editing Brief -->
+        <div class="w-full max-w-[370px] rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="meta-num" class="text-xs font-mono font-semibold text-[var(--primary)]">#01 / 70</span>
+            <div class="flex items-center gap-1.5">
+              <span id="meta-dim" class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">2D</span>
+              <span id="meta-cat" class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+            </div>
+          </div>
+          <div id="meta-ar" dir="rtl" class="text-base font-bold text-[var(--foreground)]" style="font-family:'Tajawal ExtraBold','Tajawal','Segoe UI',sans-serif;"></div>
+          <div id="meta-en" class="text-xs font-medium text-[var(--muted-foreground)]"></div>
+          <div class="pt-2 border-t border-[var(--border)] space-y-1">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-[var(--primary)]">Editing Usage &amp; Customization Guide</div>
+            <p id="meta-use" class="text-xs text-[var(--foreground)] leading-relaxed"></p>
+            <p id="meta-edit-tip" class="text-[11px] text-[var(--muted-foreground)] leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Search, Category Filters & 70-Template Grid -->
+      <div class="flex-1 min-w-0 w-full space-y-3">
+        <!-- Search + Filter Bar -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Search 70 templates by Arabic title, English name, number, or editing use case..."
+              class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+            />
+            <span id="result-count" class="text-xs font-mono text-[var(--muted-foreground)]">70 templates</span>
+          </div>
+          <div id="cat-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <!-- 70-Template Cards -->
+        <div id="tpl-grid" class="tpl-grid"></div>
+      </div>
+    </div>
+  </div>
+
+<script src=./engine.js></script>
+<script src=./pack1.js></script>
+<script src=./pack2.js></script>
+<script src=./pack3.js></script>
+<script src=./pack4.js></script>
+<script src=./pack5.js></script>
+<script src=./pack6.js></script>
+<script src=./pack7.js></script>
+<script>
+(() => {
+  const templates = window.MG.templates;
+  const C = window.MG.C;
+
+  // Detailed editing guides for every template (what moment in a script to drop it in & what text/values to swap)
+  const EDIT_TIPS = {
+    'effort-slider': 'Best used when recommending a specific setting, intensity, or sweet-spot level. Swap the endpoints ("منخفض"/"أقصى") and active stop ("متوسط") to match any dial or spectrum in your script.',
+    'words-vs-pic': 'Drop this in whenever you want to make a massive ratio or multiplier feel visceral (1000×, 100×, 10×). Replace the two labels and hero multiplier to dramatize time, cost, or efficiency gaps.',
+    'before-after': 'Use at the turning point of a tutorial or case study to show a dramatic transformation. Swap the left/right metric values ("45 دقيقة" → "4 دقائق") to match your viewer\'s pain point and result.',
+    'old-vs-new': 'Ideal for contrasting an outdated habit against your recommended method. Edit the two stacked cards with 2–3 short Arabic phrases so the viewer immediately sees why the new way wins.',
+    'balance-scale': 'Use when explaining a trade-off (quality vs. speed, risk vs. reward, cost vs. value). Customize the two pan labels and adjust the equilibrium beat to match your spoken conclusion.',
+    'impact-gauge': 'Great for scoring a strategy, tool, or probability live on screen. Swap the target percentage ("88%") and subtitle to reinforce a high-confidence claim during your hook or recap.',
+    'signal-noise': 'Use when teaching viewers how to cut distractions, spam, or low-value tasks. Keep the coral bars as the 2–3 things that actually matter while the slate bars represent noise.',
+    'pareto-80-20': 'Perfect whenever you say "20% of inputs drive 80% of results" or highlight a small vital minority. Swap the top labels and bottom multiplier callout for any disproportionate leverage point.',
+    'option-tiers': 'Use when comparing 3 plans, tools, or approaches and steering the viewer toward the middle/best choice. Edit the 3 tier names and move the coral highlight badge to whichever option you endorse.',
+    'pros-cons': 'Ideal for balanced reviews or decision breakdowns where one side clearly outweighs the other. Adjust the percentage split and the 3 bottom bullets to summarize your verdict.',
+    'delegation-tree': 'Use when explaining how one central hub, prompt, or leader delegates work to parallel specialists. Rename the coral root node and the 3 sub-agent cards to fit any team or workflow.',
+    'vertical-pipeline': 'Your go-to template for any 4-step process, framework, or tutorial roadmap. Replace the 4 numbered rows with your exact steps so viewers can follow along beat-by-beat.',
+    'feedback-loop': 'Use to explain recurring systems, habit loops, or iterative improvement cycles. Swap the 4 cycle labels ("خطّط / نفّذ / قِس / طوّر") to map any self-reinforcing flywheel.',
+    'input-ai-output': 'Great for explaining how raw inputs get transformed by an AI model, framework, or system into a clean result. Edit the 3 top chips, central core title, and bottom output card.',
+    'decision-branch': 'Use whenever your script says "If X, do this; otherwise do that." Customize the top question pill and the two left/right outcome cards to guide viewer decisions.',
+    'bottleneck-funnel': 'Drop this in when pinpointing the single constraint slowing down a workflow, sales funnel, or habit. Rename the top inputs and coral bottleneck label to match your topic.',
+    'hub-spoke': 'Use to show how one core tool, skill, or system connects to 6 surrounding areas of work or life. Replace the central hub and 6 satellite pills with your ecosystem.',
+    'layered-stack': 'Ideal for explaining foundational layers—tech stacks, skill ladders, or Maslow-style hierarchies. Edit the 4 stacked slabs from foundation (bottom) to breakthrough (top coral layer).',
+    'parallel-vs-seq': 'Use to demonstrate time saved by parallel execution, automation, or batching. Swap the two time totals ("15 ثانية" vs. "5 ثوانٍ") to match your benchmark.',
+    'context-window': 'Great for explaining capacity limits—AI context windows, mental bandwidth, or budgets. Rename the 3 colored segments and percentages to show what is eating up capacity.',
+    'exponential-curve': 'Use when illustrating compounding returns, viral growth, or long-term skill building. Customize the "10×" peak badge and the 3 bottom milestones along the timeline.',
+    'linear-vs-exp': 'Ideal for contrasting steady linear effort against leveraged exponential systems. Swap the two curve labels and the coral gap callout to emphasize why leverage wins over time.',
+    'bar-leaderboard': 'Use for top-5 rankings, benchmark comparisons, or survey winners. Edit the 5 row titles and percentages so the #1 coral bar lands right on your spoken punchline.',
+    'donut-breakdown': 'Best for showing how 100% of time, budget, or effort is split across 3 buckets. Adjust the 3 segment percentages and legend labels to match your data.',
+    'milestone-timeline': 'Use to tell a chronological story, product evolution, or personal journey across 4 dates/phases. Swap the 4 years and short milestone captions.',
+    'hero-stat-spark': 'High-impact stat callout for hooks or proof moments ("+340% growth"). Replace the giant counter, trend sparkline direction, and coral delta pill with your key metric.',
+    'consistency-heatmap': 'Use when talking about daily habits, streaks, or showing up every day. Customize the streak counter ("28 يوماً") to celebrate consistency or highlight missed days.',
+    'priority-matrix': 'Classic 2×2 framework for sorting high-impact/low-effort wins from time-wasters. Rename the 4 quadrants so the coral "quick win" box drives home your core advice.',
+    'bell-curve': 'Use when talking about being in the top 1%, avoiding average results, or outlier performance. Edit the coral tail label ("أفضل 1%") to match your audience aspiration.',
+    'retention-curve': 'Ideal for creator/marketing/attention topics showing how viewers drop off vs. stay hooked. Swap the two curve titles and the coral "first 3 seconds" band.',
+    'key-quote': 'Use to freeze and emphasize a memorable one-liner or thesis statement mid-video. Replace the quote text and keep the coral highlight sweep on the single most quotable phrase.',
+    'quick-checklist': 'Drop this in for "3 things to do + 1 mistake to avoid." Edit the 3 checkmark rows and the final crossed-out row to give viewers an instant actionable takeaway.',
+    'prompt-chat-ui': 'Perfect for AI tutorials showing an exact prompt and its structured output. Swap the top user bubble and the 3 AI bullet points with your real prompt example.',
+    'keyword-spotlight': 'Use when isolating one crucial rule or word inside a noisy paragraph. Edit the highlighted coral pill so it locks onto the exact keyword you emphasize vocally.',
+    'myth-vs-reality': 'Great for contrarian hooks ("Everyone thinks X, here is the truth"). Replace the top struck-through myth and bottom coral-accented reality card.',
+    'success-equation': 'Use to distill a complex topic into a simple 3-part formula ("A + B + C = Result"). Edit the 3 stacked blocks and the glowing coral outcome pill.',
+    'venn-sweetspot': 'Ideal for showing where two skills, markets, or ideas overlap to create an unfair advantage. Rename the two circles and the coral intersection label.',
+    'target-bullseye': 'Use when explaining audience niching, precision targeting, or narrowing focus. Edit the concentric ring labels from broad outer ring to coral bullseye.',
+    'notification-stack': 'Great for productivity hooks about digital distraction and reclaiming deep focus. Customize the 4 notification pills and the high-opacity coral Focus Mode shield.',
+    'code-diff': 'Use for before/after copywriting, prompt engineering, or rule rewrites. Replace the 2 struck-through "-" lines with bad examples and the 2 coral "+" lines with improved versions.',
+    'stones-topple': 'Powerful 3D metaphor for overloading a prompt, schedule, or team until it collapses. Rename the 4 stacked stone labels and the 5th coral "breaking point" stone.',
+    'iceberg-3d': 'Classic 3D metaphor separating visible surface results from hidden foundational work. Edit the bright above-water label and the 3 submerged labels.',
+    'marble-ramp': 'Use to visually explain multi-stage filtering—spam removal, lead qualification, or idea triage. Rename the 4 chutes so the coral chute represents the surviving winners.',
+    'dot-globe-3d': 'Use for global reach, international trends, remote teams, or worldwide adoption stats. Customize the header and 4 orbiting coral pin callouts.',
+    'domino-chain': 'Great 3D metaphor for chain reactions, compounding habits, or one keystone decision triggering everything else. Pair with a punchy opening line as the first coral domino tips.',
+    'iso-pillars': 'Use for 4-stage ascending growth, quarterly results, or progressive mastery levels. Edit the 4 pillar labels and percentage badges leading up to the coral crown.',
+    'pyramid-3d': 'Ideal for 3-tier priority hierarchies where everything builds toward one top priority. Swap the 3 right-aligned callouts from base to glowing coral apex.',
+    'orbit-core-3d': 'Use to illustrate one core principle or product that everything else revolves around. Customize the central coral core label and surrounding orbit context.',
+    'pendulum-3d': 'Great physics metaphor for momentum, cause-and-effect, or action triggering equal reaction. Drop in during transitions when explaining why starting momentum matters.',
+    'cube-assembly': 'Use when explaining how scattered pieces come together into one unified system or solution. Pair with your "bringing it all together" wrap-up beat.',
+  };
+
+  const CATEGORIES = [
+    { id: 'all',         label: 'All (70)' },
+    { id: 'comparisons', label: 'Comparisons (10)' },
+    { id: 'systems',     label: 'Systems (10)' },
+    { id: 'data',        label: 'Data (10)' },
+    { id: 'editorial',   label: 'Editorial (10)' },
+    { id: '3d',          label: '3D & Physics (10)' },
+    { id: 'hooks',       label: 'Hooks & Pacing (10)' },
+    { id: 'visuals',     label: 'Metaphors & Visuals (10)' },
+  ];
+
+  let activeIdx = 0;
+  let activeCat = 'all';
+  let searchQuery = '';
+  let playing = true;
+  let speed = 1;
+  let simTime = 0;
+  let lastTs = null;
+  let showMargins = false;
+  let showSafeZone = false;
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const phoneFrame = document.querySelector('.phone-frame');
+  const gridEl = document.getElementById('tpl-grid');
+  const catEl = document.getElementById('cat-filters');
+  const searchEl = document.getElementById('search-input');
+  const countEl = document.getElementById('result-count');
+  const scrubber = document.getElementById('scrubber');
+  const timeReadout = document.getElementById('time-readout');
+  const btnPlay = document.getElementById('btn-play');
+  const btnReplay = document.getElementById('btn-replay');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnMargins = document.getElementById('btn-margins');
+  const btnSafe = document.getElementById('btn-safezone');
+
+  const metaNum = document.getElementById('meta-num');
+  const metaDim = document.getElementById('meta-dim');
+  const metaCat = document.getElementById('meta-cat');
+  const metaAr = document.getElementById('meta-ar');
+  const metaEn = document.getElementById('meta-en');
+  const metaUse = document.getElementById('meta-use');
+  const metaEditTip = document.getElementById('meta-edit-tip');
+
+  function getFilteredIndices() {
+    const q = searchQuery.trim().toLowerCase();
+    const out = [];
+    templates.forEach((tpl, i) => {
+      if (activeCat !== 'all' && tpl.cat !== activeCat) return;
+      if (q) {
+        const tip = EDIT_TIPS[tpl.id] || '';
+        const hay = `${tpl.num} ${tpl.titleAr} ${tpl.titleEn} ${tpl.useCase || ''} ${tip} ${tpl.catLabel || ''}`.toLowerCase();
+        if (!hay.includes(q)) return;
+      }
+      out.push(i);
+    });
+    return out;
+  }
+
+  function syncCanvas() {
+    const rect = phoneFrame.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const tw = Math.max(1, Math.round(rect.width * dpr));
+    const th = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rect.width, h: rect.height };
+  }
+
+  function selectTemplate(idx) {
+    activeIdx = ((idx % templates.length) + templates.length) % templates.length;
+    simTime = 0;
+    playing = true;
+    btnPlay.textContent = 'Pause';
+    updateMeta();
+    renderGrid();
+  }
+
+  function updateMeta() {
+    const tpl = templates[activeIdx];
+    const numStr = String(tpl.num || activeIdx + 1).padStart(2, '0');
+    metaNum.textContent = `#${numStr} / ${templates.length}`;
+    metaDim.textContent = tpl.is3D ? '3D' : '2D';
+    metaCat.textContent = tpl.catLabel || tpl.cat;
+    metaAr.textContent = tpl.titleAr;
+    metaEn.textContent = tpl.titleEn;
+    metaUse.textContent = tpl.useCase || 'Short-form explanatory Arabic motion graphic.';
+    metaEditTip.textContent = EDIT_TIPS[tpl.id] || '';
+    metaEditTip.style.display = EDIT_TIPS[tpl.id] ? 'block' : 'none';
+  }
+
+  function renderCategories() {
+    catEl.innerHTML = '';
+    CATEGORIES.forEach(c => {
+      const active = c.id === activeCat;
+      const b = document.createElement('button');
+      b.className = `px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+        active
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+          : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+      }`;
+      b.textContent = c.label;
+      b.onclick = () => {
+        activeCat = c.id;
+        renderCategories();
+        renderGrid();
+      };
+      catEl.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
+    const indices = getFilteredIndices();
+    countEl.textContent = `${indices.length} template${indices.length === 1 ? '' : 's'}`;
+    gridEl.innerHTML = '';
+
+    indices.forEach(idx => {
+      const tpl = templates[idx];
+      const active = idx === activeIdx;
+      const numStr = String(tpl.num || idx + 1).padStart(2, '0');
+      const card = document.createElement('button');
+      card.className = `text-left p-2.5 rounded-xl border transition flex flex-col justify-between gap-1.5 ${
+        active
+          ? 'border-[var(--primary)] bg-[var(--card)] ring-1 ring-[var(--primary)]'
+          : 'border-[var(--border)] bg-[var(--card)]/70 hover:border-[var(--muted-foreground)]'
+      }`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between w-full gap-1">
+          <span class="text-[11px] font-mono font-semibold ${active ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">#${numStr}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded ${tpl.is3D ? 'bg-rose-500/15 text-rose-400' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">${tpl.is3D ? '3D' : '2D'}</span>
+        </div>
+        <div dir="rtl" class="w-full text-sm font-bold text-[var(--foreground)] truncate" style="font-family:'Tajawal ExtraBold','Tajawal','Segoe UI',sans-serif;">
+          ${tpl.titleAr}
+        </div>
+        <div class="text-[11px] text-[var(--muted-foreground)] truncate w-full">${tpl.titleEn}</div>
+      `;
+      card.onclick = () => selectTemplate(idx);
+      gridEl.appendChild(card);
+    });
+  }
+
+  function updateSpeedUI() {
+    document.querySelectorAll('.speed-btn').forEach(b => {
+      const active = parseFloat(b.dataset.speed) === speed;
+      b.className = `speed-btn px-1.5 py-0.5 rounded transition ${
+        active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+      }`;
+    });
+  }
+
+  function drawOverlays(ctx, w, h) {
+    if (showMargins) {
+      const M = w * 0.08;
+      ctx.save();
+      ctx.strokeStyle = C.coral;
+      ctx.globalAlpha = 0.6;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(M, 0); ctx.lineTo(M, h);
+      ctx.moveTo(w - M, 0); ctx.lineTo(w - M, h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    if (showSafeZone) {
+      ctx.save();
+      const topH = h * 0.10;
+      const botH = h * 0.16;
+      ctx.fillStyle = 'rgba(244, 237, 224, 0.06)';
+      ctx.fillRect(0, 0, w, topH);
+      ctx.fillRect(0, h - botH, w, botH);
+      ctx.strokeStyle = C.lineStrong;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, topH); ctx.lineTo(w, topH);
+      ctx.moveTo(0, h - botH); ctx.lineTo(w, h - botH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      window.MG.drawSub(ctx, 'منطقة أمان الترجمة (Shorts)', w * 0.5, h - botH * 0.45, 11.5, C.creamMuted, 'center', 0.85);
+      ctx.restore();
+    }
+  }
+
+  // Events
+  btnPlay.onclick = () => {
+    playing = !playing;
+    btnPlay.textContent = playing ? 'Pause' : 'Play';
+    if (playing && simTime >= templates[activeIdx].duration) simTime = 0;
+  };
+  btnReplay.onclick = () => { simTime = 0; playing = true; btnPlay.textContent = 'Pause'; };
+  btnPrev.onclick = () => selectTemplate(activeIdx - 1);
+  btnNext.onclick = () => selectTemplate(activeIdx + 1);
+  scrubber.oninput = () => {
+    simTime = (parseFloat(scrubber.value) / 1000) * templates[activeIdx].duration;
+  };
+  searchEl.oninput = () => {
+    searchQuery = searchEl.value;
+    renderGrid();
+  };
+  btnMargins.onclick = () => {
+    showMargins = !showMargins;
+    btnMargins.textContent = `Margin Grid: ${showMargins ? 'On' : 'Off'}`;
+    btnMargins.classList.toggle('text-[var(--foreground)]', showMargins);
+  };
+  btnSafe.onclick = () => {
+    showSafeZone = !showSafeZone;
+    btnSafe.textContent = `Shorts Safe Zone: ${showSafeZone ? 'On' : 'Off'}`;
+    btnSafe.classList.toggle('text-[var(--foreground)]', showSafeZone);
+  };
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.onclick = () => { speed = parseFloat(b.dataset.speed); updateSpeedUI(); };
+  });
+
+  window.addEventListener('keydown', e => {
+    if (document.activeElement === searchEl) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); selectTemplate(activeIdx + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); selectTemplate(activeIdx - 1); }
+    else if (e.key === ' ') { e.preventDefault(); btnPlay.click(); }
+    else if (e.key === 'r' || e.key === 'R') { btnReplay.click(); }
+  });
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+
+    const tpl = templates[activeIdx];
+    if (playing) {
+      simTime += dt * speed;
+      if (simTime > tpl.duration + 0.9) simTime = 0;
+    }
+    const clampedT = Math.min(simTime, tpl.duration);
+    scrubber.value = Math.round((clampedT / tpl.duration) * 1000);
+    timeReadout.textContent = `${clampedT.toFixed(1)}s`;
+
+    const { w, h } = syncCanvas();
+    tpl.render(ctx, w, h, clampedT);
+    drawOverlays(ctx, w, h);
+
+    requestAnimationFrame(tick);
+  }
+
+  // Init
+  renderCategories();
+  updateSpeedUI();
+  updateMeta();
+  renderGrid();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
