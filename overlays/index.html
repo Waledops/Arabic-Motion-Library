@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>50 Compact Talking-Head Arabic Overlays (9:16)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .phone-frame {
+      width: min(100%, 370px);
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+      position: relative;
+      flex-shrink: 0;
+      background: #101828;
+    }
+    canvas#stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+    .ov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-semibold tracking-tight text-[var(--foreground)]">
+            50 Compact Talking-Head Arabic Overlays (Lower-Band 9:16)
+          </h1>
+          <span class="text-[11px] px-2 py-0.5 rounded-full font-medium" style="background:#14213D; color:#F4EDE0; border:1px solid #3A506B;">
+            35 Shape-Diverse 2D + 15 Open-Air 3D
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Floating over your lower frame (below your face) &middot; Brand Dark &middot; Soft Tonal Glass &middot; Use &larr; / &rarr; keys to browse
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+          <button data-bg="photo" class="bg-btn px-2.5 py-1 rounded-md font-medium transition">Your Frame</button>
+          <button data-bg="alpha" class="bg-btn px-2.5 py-1 rounded-md font-medium transition">Transparent</button>
+          <button data-bg="navy" class="bg-btn px-2.5 py-1 rounded-md font-medium transition">Brand Dark</button>
+        </div>
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs">
+          <button data-pos="chest" class="pos-btn px-2 py-1 rounded-md font-medium transition">Lower (Chest)</button>
+          <button data-pos="low" class="pos-btn px-2 py-1 rounded-md font-medium transition">Bottom</button>
+          <button data-pos="top" class="pos-btn px-2 py-1 rounded-md font-medium transition">Top</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Studio Layout -->
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+      <!-- LEFT: Live 9:16 Preview over Real Talking-Head Frame -->
+      <div class="w-full lg:w-[390px] shrink-0 flex flex-col items-center gap-3 lg:sticky lg:top-4">
+        <div class="phone-frame">
+          <canvas id="stage"></canvas>
+        </div>
+
+        <!-- Transport Bar -->
+        <div class="w-full max-w-[370px] space-y-2">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-prev" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 transition">
+              &larr; Prev
+            </button>
+            <button id="btn-play" class="flex-1 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition">
+              Pause
+            </button>
+            <button id="btn-replay" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 transition">
+              Replay
+            </button>
+            <button id="btn-next" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:opacity-80 transition">
+              Next &rarr;
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="scrubber" type="range" min="0" max="1000" value="0" class="flex-1 cursor-pointer" />
+            <span id="time-readout" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] w-12 text-right">0.0s</span>
+            <div class="inline-flex rounded border border-[var(--border)] bg-[var(--card)] p-0.5 text-[11px]">
+              <button data-speed="0.5" class="speed-btn px-1.5 py-0.5 rounded">0.5&times;</button>
+              <button data-speed="1" class="speed-btn px-1.5 py-0.5 rounded font-medium">1&times;</button>
+              <button data-speed="1.5" class="speed-btn px-1.5 py-0.5 rounded">1.5&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Overlay Metadata Card -->
+        <div class="w-full max-w-[370px] rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="meta-num" class="text-xs font-mono font-semibold text-[var(--primary)]">#01 / 50</span>
+            <div class="flex items-center gap-1.5">
+              <span id="meta-dim" class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">2D</span>
+              <span id="meta-cat" class="text-[10px] px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+            </div>
+          </div>
+          <div id="meta-ar" dir="rtl" class="text-base font-bold text-[var(--foreground)]" style="font-family:'Tajawal ExtraBold','Tajawal','Segoe UI',sans-serif;"></div>
+          <div id="meta-en" class="text-xs font-medium text-[var(--muted-foreground)]"></div>
+          <p id="meta-use" class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-1.5 border-t border-[var(--border)]"></p>
+        </div>
+      </div>
+
+      <!-- RIGHT: Search, Filters & 50-Overlay Grid -->
+      <div class="flex-1 min-w-0 w-full space-y-3">
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Search 50 compact overlays by Arabic title, English name, or use case..."
+              class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+            />
+            <span id="result-count" class="text-xs font-mono text-[var(--muted-foreground)]">50 overlays</span>
+          </div>
+          <div id="cat-filters" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div id="ov-grid" class="ov-grid"></div>
+      </div>
+    </div>
+  </div>
+
+<script src=./overlay_engine.js></script>
+<script src=./ov_pack1.js></script>
+<script src=./ov_pack2.js></script>
+<script src=./ov_pack3.js></script>
+<script src=./ov_pack4.js></script>
+<script src=./ov_pack5.js></script>
+<script>
+(() => {
+  const list = window.OV.overlays;
+  const C = window.OV.C;
+
+  const CATEGORIES = [
+    { id: 'all',      label: 'All (50)' },
+    { id: '3d-only',  label: 'All 3D (15)' },
+    { id: 'stats',    label: 'Stats & Rings (10)' },
+    { id: 'steps',    label: 'Pills & Flows (10)' },
+    { id: 'callout',  label: 'Pointers & Charts (10)' },
+    { id: '3d-mix',   label: 'Metaphors + 3D (10)' },
+    { id: '3d-open',  label: 'Open-Air 3D (10)' },
+  ];
+
+  // Load user's actual talking-head photo
+  const userImg = new Image();
+  let userImgReady = false;
+  if (window.__USER_FRAME_DATA_URI__ && window.__USER_FRAME_DATA_URI__.startsWith('data:image')) {
+    userImg.onload = () => { userImgReady = true; };
+    userImg.src = window.__USER_FRAME_DATA_URI__;
+  }
+
+  let activeIdx = 0;
+  let activeCat = 'all';
+  let searchQuery = '';
+  let bgMode = 'photo';
+  let posMode = 'chest';
+  let playing = true;
+  let speed = 1;
+  let simTime = 0;
+  let lastTs = null;
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const phoneFrame = document.querySelector('.phone-frame');
+  const gridEl = document.getElementById('ov-grid');
+  const catEl = document.getElementById('cat-filters');
+  const searchEl = document.getElementById('search-input');
+  const countEl = document.getElementById('result-count');
+  const scrubber = document.getElementById('scrubber');
+  const timeReadout = document.getElementById('time-readout');
+  const btnPlay = document.getElementById('btn-play');
+  const btnReplay = document.getElementById('btn-replay');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+
+  const metaNum = document.getElementById('meta-num');
+  const metaDim = document.getElementById('meta-dim');
+  const metaCat = document.getElementById('meta-cat');
+  const metaAr = document.getElementById('meta-ar');
+  const metaEn = document.getElementById('meta-en');
+  const metaUse = document.getElementById('meta-use');
+
+  function getFiltered() {
+    const q = searchQuery.trim().toLowerCase();
+    const out = [];
+    list.forEach((ov, i) => {
+      if (activeCat === '3d-only' && !ov.is3D) return;
+      if (activeCat !== 'all' && activeCat !== '3d-only' && ov.cat !== activeCat) return;
+      if (q) {
+        const hay = `${ov.num} ${ov.titleAr} ${ov.titleEn} ${ov.useCase || ''} ${ov.catLabel || ''}`.toLowerCase();
+        if (!hay.includes(q)) return;
+      }
+      out.push(i);
+    });
+    return out;
+  }
+
+  function syncCanvas() {
+    const rect = phoneFrame.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const tw = Math.max(1, Math.round(rect.width * dpr));
+    const th = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rect.width, h: rect.height };
+  }
+
+  function drawBackdrop(w, h) {
+    if (bgMode === 'alpha') {
+      const sz = 14;
+      for (let y = 0; y < h; y += sz) {
+        for (let x = 0; x < w; x += sz) {
+          ctx.fillStyle = ((x / sz + y / sz) % 2 === 0) ? '#1e2430' : '#262d3b';
+          ctx.fillRect(x, y, sz, sz);
+        }
+      }
+      return;
+    }
+    if (bgMode === 'navy' || !userImgReady) {
+      ctx.fillStyle = C.navy;
+      ctx.fillRect(0, 0, w, h);
+      const g = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.45, h * 0.72);
+      g.addColorStop(0, '#1F335C');
+      g.addColorStop(1, C.navyDeep);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      return;
+    }
+    // Cover-fit user's real talking-head camera frame
+    const iw = userImg.naturalWidth, ih = userImg.naturalHeight;
+    const scale = Math.max(w / iw, h / ih);
+    const dw = iw * scale, dh = ih * scale;
+    ctx.drawImage(userImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+  }
+
+  function selectOverlay(idx) {
+    activeIdx = ((idx % list.length) + list.length) % list.length;
+    simTime = 0;
+    playing = true;
+    btnPlay.textContent = 'Pause';
+    updateMeta();
+    renderGrid();
+  }
+
+  function updateMeta() {
+    const ov = list[activeIdx];
+    metaNum.textContent = `#${String(ov.num || activeIdx + 1).padStart(2, '0')} / ${list.length}`;
+    metaDim.textContent = ov.is3D ? '3D' : '2D';
+    metaCat.textContent = ov.catLabel || ov.cat;
+    metaAr.textContent = ov.titleAr;
+    metaEn.textContent = ov.titleEn;
+    metaUse.textContent = ov.useCase || '';
+  }
+
+  function renderCats() {
+    catEl.innerHTML = '';
+    CATEGORIES.forEach(c => {
+      const active = c.id === activeCat;
+      const b = document.createElement('button');
+      b.className = `px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+        active
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+          : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+      }`;
+      b.textContent = c.label;
+      b.onclick = () => { activeCat = c.id; renderCats(); renderGrid(); };
+      catEl.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
+    const indices = getFiltered();
+    countEl.textContent = `${indices.length} overlay${indices.length === 1 ? '' : 's'}`;
+    gridEl.innerHTML = '';
+    indices.forEach(idx => {
+      const ov = list[idx];
+      const active = idx === activeIdx;
+      const numStr = String(ov.num || idx + 1).padStart(2, '0');
+      const card = document.createElement('button');
+      card.className = `text-left p-2.5 rounded-xl border transition flex flex-col justify-between gap-1.5 ${
+        active
+          ? 'border-[var(--primary)] bg-[var(--card)] ring-1 ring-[var(--primary)]'
+          : 'border-[var(--border)] bg-[var(--card)]/70 hover:border-[var(--muted-foreground)]'
+      }`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between w-full gap-1">
+          <span class="text-[11px] font-mono font-semibold ${active ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">#${numStr}</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded ${ov.is3D ? 'bg-rose-500/15 text-rose-400' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">${ov.is3D ? '3D' : '2D'}</span>
+        </div>
+        <div dir="rtl" class="w-full text-sm font-bold text-[var(--foreground)] truncate" style="font-family:'Tajawal ExtraBold','Tajawal','Segoe UI',sans-serif;">
+          ${ov.titleAr}
+        </div>
+        <div class="text-[11px] text-[var(--muted-foreground)] truncate w-full">${ov.titleEn}</div>
+      `;
+      card.onclick = () => selectOverlay(idx);
+      gridEl.appendChild(card);
+    });
+  }
+
+  function updateToggleUIs() {
+    document.querySelectorAll('.bg-btn').forEach(b => {
+      const active = b.dataset.bg === bgMode;
+      b.className = `bg-btn px-2.5 py-1 rounded-md font-medium transition ${
+        active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+      }`;
+    });
+    document.querySelectorAll('.pos-btn').forEach(b => {
+      const active = b.dataset.pos === posMode;
+      b.className = `pos-btn px-2 py-1 rounded-md font-medium transition ${
+        active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+      }`;
+    });
+    document.querySelectorAll('.speed-btn').forEach(b => {
+      const active = parseFloat(b.dataset.speed) === speed;
+      b.className = `speed-btn px-1.5 py-0.5 rounded transition ${
+        active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-medium' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+      }`;
+    });
+  }
+
+  btnPlay.onclick = () => {
+    playing = !playing;
+    btnPlay.textContent = playing ? 'Pause' : 'Play';
+    if (playing && simTime >= list[activeIdx].duration) simTime = 0;
+  };
+  btnReplay.onclick = () => { simTime = 0; playing = true; btnPlay.textContent = 'Pause'; };
+  btnPrev.onclick = () => selectOverlay(activeIdx - 1);
+  btnNext.onclick = () => selectOverlay(activeIdx + 1);
+  scrubber.oninput = () => { simTime = (parseFloat(scrubber.value) / 1000) * list[activeIdx].duration; };
+  searchEl.oninput = () => { searchQuery = searchEl.value; renderGrid(); };
+  document.querySelectorAll('.bg-btn').forEach(b => { b.onclick = () => { bgMode = b.dataset.bg; updateToggleUIs(); }; });
+  document.querySelectorAll('.pos-btn').forEach(b => { b.onclick = () => { posMode = b.dataset.pos; updateToggleUIs(); }; });
+  document.querySelectorAll('.speed-btn').forEach(b => { b.onclick = () => { speed = parseFloat(b.dataset.speed); updateToggleUIs(); }; });
+
+  window.addEventListener('keydown', e => {
+    if (document.activeElement === searchEl) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); selectOverlay(activeIdx + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); selectOverlay(activeIdx - 1); }
+    else if (e.key === ' ') { e.preventDefault(); btnPlay.click(); }
+    else if (e.key === 'r' || e.key === 'R') { btnReplay.click(); }
+  });
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+
+    const ov = list[activeIdx];
+    if (playing) {
+      simTime += dt * speed;
+      if (simTime > ov.duration + 0.5) simTime = 0;
+    }
+    const clampedT = Math.min(simTime, ov.duration);
+    scrubber.value = Math.round((clampedT / ov.duration) * 1000);
+    timeReadout.textContent = `${clampedT.toFixed(1)}s`;
+
+    const { w, h } = syncCanvas();
+    drawBackdrop(w, h);
+    const anchorY = posMode === 'chest' ? h * 0.625 : posMode === 'low' ? h * 0.72 : h * 0.05;
+    ov.render(ctx, w, h, clampedT, anchorY);
+
+    requestAnimationFrame(tick);
+  }
+
+  renderCats();
+  updateToggleUIs();
+  updateMeta();
+  renderGrid();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
